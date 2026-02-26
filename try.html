@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+    /* The CRT Monitor Aesthetic */
+    body {
+        background-color: #050505;
+        color: #ff9900; /* Blade Runner Amber */
+        font-family: 'Courier New', Courier, monospace;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        margin: 0;
+        overflow: hidden;
+    }
+
+    /* The Terminal Container */
+    #terminal {
+        width: 700px;
+        padding: 20px;
+        border: 2px solid #333;
+        box-shadow: 0 0 20px rgba(255, 165, 0, 0.1);
+        position: relative;
+        background: #000;
+    }
+
+    /* Scanline Overlay Effect */
+    #terminal::after {
+        content: " ";
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        right: 0;
+        background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+        z-index: 2;
+        background-size: 100% 3px, 3px 100%;
+        pointer-events: none;
+    }
+
+    /* Text Output */
+    .line {
+        margin-bottom: 5px;
+        opacity: 0;
+        animation: fadeIn 0.2s forwards;
+    }
+
+    /* -- YOUR IMAGE CLASS STYLING (BLADE RUNNER THEME) -- */
+    .character-image {
+        width: 250px;       /* Adjust size as needed */
+        height: auto;
+        border: 1px solid #ff9900;
+        filter: sepia(100%) hue-rotate(-50deg) saturate(200%) contrast(1.1); /* Retro Amber Tint */
+        box-shadow: 0 0 15px rgba(255, 165, 0, 0.3);
+        opacity: 0;         /* Hidden initially for animation */
+        transform: scale(1.1); /* Start slightly zoomed for dramatic effect */
+        transition: all 1.5s ease;
+        image-rendering: auto;
+        display: block;
+        margin: 20px auto 0;
+    }
+    
+    /* Class added by JS to reveal image */
+    .character-image.active {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    /* Animations */
+    @keyframes fadeIn { to { opacity: 1; } }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    
+    .cursor::after {
+        content: '█';
+        animation: blink 1s infinite;
+    }
+</style>
+</head>
+<body>
+
+<div id="terminal">
+    <div id="log-output"></div>
+    
+    <!-- This container holds your specific image tag -->
+    <div id="character-section">
+        <img src="image/king.png" alt="Character Image" class="character-image">
+    </div>
+</div>
+
+<script>
+    const logOutput = document.getElementById('log-output');
+    const characterImage = document.querySelector('.character-image');
+
+    // The Terminal Sequence
+    const commands = [
+        { text: "ESPER-330 ANALOG INTERFACE ONLINE", delay: 400 },
+        { text: "ACCESSING CHARACTER DATABASE...", delay: 800 },
+        { text: "TARGET: 'KING'", delay: 600 },
+        { text: "COMMAND: INSERT_IMAGE", delay: 500 },
+        { text: "DECODING IMAGE MATRIX...", delay: 1000 },
+        { text: "RENDERING BIO-METRICS...", delay: 800 }
+    ];
+
+    async function runTerminal() {
+        // Print lines one by one
+        for (let cmd of commands) {
+            await printLine(cmd.text, cmd.delay);
+        }
+        // Trigger the image insertion
+        insertImage();
+    }
+
+    function printLine(text, duration) {
+        return new Promise(resolve => {
+            const lineDiv = document.createElement('div');
+            lineDiv.className = 'line';
+            lineDiv.innerText = "> " + text;
+            logOutput.appendChild(lineDiv);
+            
+            // Auto-scroll
+            window.scrollTo(0, document.body.scrollHeight);
+            
+            setTimeout(resolve, duration);
+        });
+    }
+
+    function insertImage() {
+        const lineDiv = document.createElement('div');
+        lineDiv.className = 'line';
+        lineDiv.innerHTML = "> IMAGE INSERTED. <span class='cursor'>ENHANCE</span>";
+        logOutput.appendChild(lineDiv);
+
+        // Add the 'active' class to trigger the CSS transition
+        if(characterImage) {
+            characterImage.classList.add('active');
+        }
+    }
+
+    // Start the sequence
+    runTerminal();
+</script>
+
+</body>
+</html>

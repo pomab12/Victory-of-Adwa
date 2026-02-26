@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adwa - More Human Than Human</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cyan: #00fff7;
+            --cyan-dim: #00b8b0;
+            --magenta: #ff0080;
+            --magenta-dim: #b00060;
+            --orange: #ff6b35;
+            --bg-deep: #050508;
+            --bg-dark: #0a0a0f;
+            --bg-card: rgba(10, 15, 25, 0.85);
+            --text-primary: #e8e8f0;
+            --text-muted: #6a6a80;
+            --scanline-opacity: 0.03;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Global Overlays */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0, 0, 0, var(--scanline-opacity)) 2px,
+                rgba(0, 0, 0, var(--scanline-opacity)) 4px
+            );
+        }
+
+        .film-grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23noise)'/%3E%3C/svg%3E");
+            animation: grain 0.3s steps(3) infinite;
+        }
+
+        @keyframes grain {
+            0%, 100% { transform: translate(0, 0); }
+            33% { transform: translate(-2px, 1px); }
+            66% { transform: translate(1px, -1px); }
+        }
+
+        /* Rain Canvas */
+        #rain-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            height: 100vh;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .cityscape {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 70%;
+            z-index: 0;
+        }
+
+        .city-layer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 100%;
+            background-size: contain;
+            background-repeat: repeat-x;
+            background-position: bottom;
+            transition: transform 0.1s ease-out;
+        }
+
+        .city-back {
+            background: linear-gradient(to top, transparent 0%, transparent 100%);
+            opacity: 0.3;
+        }
+
+        .city-back::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(90deg, 
+                    transparent 0px, transparent 40px,
+                    rgba(0, 180, 180, 0.1) 40px, rgba(0, 180, 180, 0.1) 42px
+                ),
+                linear-gradient(to top, var(--bg-dark) 0%, transparent 60%);
+        }
+
+        .city-mid {
+            height: 60%;
+            opacity: 0.5;
+        }
+
+        .city-mid::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(to top, var(--bg-dark) 0%, transparent 70%),
+                repeating-linear-gradient(90deg,
+                    transparent 0px, transparent 80px,
+                    rgba(0, 255, 247, 0.08) 80px, rgba(0, 255, 247, 0.08) 84px,
+                    transparent 84px, transparent 120px,
+                    rgba(255, 0, 128, 0.06) 120px, rgba(255, 0, 128, 0.06) 124px
+                );
+        }
+
+        .city-mid::after {
+            content: '';
+            position: absolute;
+            bottom: 5%;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: 
+                radial-gradient(ellipse 2px 4px at 10% 50%, var(--cyan) 0%, transparent 100%),
+                radial-gradient(ellipse 2px 4px at 25% 30%, var(--magenta) 0%, transparent 100%),
+                radial-gradient(ellipse 2px 4px at 40% 70%, var(--orange) 0%, transparent 100%),
+                radial-gradient(ellipse 2px 4px at 55% 40%, var(--cyan) 0%, transparent 100%),
+                radial-gradient(ellipse 2px 4px at 70% 60%, var(--magenta) 0%, transparent 100%),
+                radial-gradient(ellipse 2px 4px at 85% 35%, var(--cyan) 0%, transparent 100%);
+            animation: windowFlicker 4s ease-in-out infinite;
+        }
+
+        @keyframes windowFlicker {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 0.8; }
+            75% { opacity: 0.5; }
+        }
+
+        .city-front {
+            height: 40%;
+            opacity: 0.8;
+        }
+
+        .city-front::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, var(--bg-dark) 0%, transparent 80%);
+        }
+
+        /* Building silhouettes */
+        .buildings-svg {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.9;
+        }
+
+        /* Neon Headline */
+        .headline-container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .neon-headline {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.5rem, 8vw, 6rem);
+            font-weight: 900;
+            color: var(--cyan);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            position: relative;
+            text-shadow: 
+                0 0 10px var(--cyan),
+                0 0 20px var(--cyan),
+                0 0 40px var(--cyan-dim),
+                0 0 80px var(--cyan-dim);
+            animation: glitch 3s infinite;
+        }
+
+        .neon-headline::before,
+        .neon-headline::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .neon-headline::before {
+            color: var(--magenta);
+            animation: glitch-1 2s infinite linear alternate-reverse;
+            clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+            text-shadow: 
+                0 0 10px var(--magenta),
+                0 0 20px var(--magenta),
+                0 0 40px var(--magenta-dim);
+        }
+
+        .neon-headline::after {
+            color: var(--cyan);
+            animation: glitch-2 3s infinite linear alternate-reverse;
+            clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+        }
+
+        @keyframes glitch {
+            0%, 90%, 100% { transform: translate(0); }
+            92% { transform: translate(-2px, 1px); }
+            94% { transform: translate(2px, -1px); }
+            96% { transform: translate(-1px, 2px); }
+            98% { transform: translate(1px, -2px); }
+        }
+
+        @keyframes glitch-1 {
+            0%, 100% { transform: translate(0); opacity: 0.8; }
+            20% { transform: translate(-3px, 0); }
+            40% { transform: translate(3px, 0); opacity: 0.4; }
+            60% { transform: translate(-2px, 0); }
+            80% { transform: translate(2px, 0); opacity: 0.6; }
+        }
+
+        @keyframes glitch-2 {
+            0%, 100% { transform: translate(0); opacity: 0.8; }
+            25% { transform: translate(2px, 0); }
+            50% { transform: translate(-2px, 0); opacity: 0.5; }
+            75% { transform: translate(3px, 0); }
+        }
+
+        .subtitle {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: clamp(0.9rem, 2vw, 1.2rem);
+            color: var(--text-muted);
+            margin-top: 20px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+        }
+
+        .year-badge {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 10px 30px;
+            border: 1px solid var(--magenta);
+            color: var(--magenta);
+            font-size: 0.9rem;
+            letter-spacing: 0.2em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .year-badge::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 128, 0.2), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        /* Section Styles */
+        section {
+            position: relative;
+            z-index: 5;
+            padding: 100px 20px;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+            color: var(--text-primary);
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--cyan), var(--magenta), transparent);
+        }
+
+        /* Timeline Section */
+        .timeline-section {
+            background: linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-dark) 50%, var(--bg-deep) 100%);
+        }
+
+        .timeline {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(to bottom, 
+                transparent, 
+                var(--cyan) 10%, 
+                var(--magenta) 90%, 
+                transparent
+            );
+        }
+
+        .timeline-item {
+            display: flex;
+            justify-content: flex-end;
+            padding-right: 50%;
+            margin-bottom: 50px;
+            position: relative;
+            opacity: 0;
+            transform: translateX(-30px);
+            transition: all 0.6s ease-out;
+        }
+
+        .timeline-item.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .timeline-item:nth-child(even) {
+            justify-content: flex-start;
+            padding-right: 0;
+            padding-left: 50%;
+            transform: translateX(30px);
+        }
+
+        .timeline-item:nth-child(even).visible {
+            transform: translateX(0);
+        }
+
+        .timeline-content {
+            max-width: 350px;
+            padding: 20px 25px;
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 255, 247, 0.2);
+            position: relative;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .timeline-content:hover {
+            border-color: var(--cyan);
+            box-shadow: 
+                0 0 20px rgba(0, 255, 247, 0.2),
+                inset 0 0 30px rgba(0, 255, 247, 0.05);
+            transform: scale(1.02);
+        }
+
+        .timeline-year {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            color: var(--magenta);
+            letter-spacing: 0.1em;
+            margin-bottom: 8px;
+        }
+
+        .timeline-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            color: var(--cyan);
+            margin-bottom: 10px;
+        }
+
+        .timeline-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 12px;
+            background: var(--bg-dark);
+            border: 2px solid var(--cyan);
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        .timeline-item:nth-child(-n+4) .timeline-dot {
+            border-color: var(--cyan);
+        }
+
+        .timeline-item:nth-child(n+5) .timeline-dot {
+            border-color: var(--magenta);
+        }
+
+        /* Character Cards */
+        .characters-section {
+            background: radial-gradient(ellipse at center, rgba(0, 255, 247, 0.03) 0%, transparent 70%);
+        }
+
+        .characters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .character-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s ease;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .character-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .character-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--cyan), var(--magenta));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .character-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .character-card:hover {
+            border-color: rgba(0, 255, 247, 0.3);
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.5),
+                0 0 30px rgba(0, 255, 247, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .character-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .character-role {
+            font-size: 0.85rem;
+            color: var(--magenta);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .character-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+    
+
+        .character-stats {
+            display: flex;
+            gap: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: var(--cyan);
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .character-model {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.2);
+            letter-spacing: 0.1em;
+        }
+
+        /* Themes Panel */
+        .themes-section {
+            background: linear-gradient(180deg, var(--bg-deep) 0%, rgba(255, 0, 128, 0.02) 50%, var(--bg-deep) 100%);
+        }
+
+        .themes-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .theme-card {
+            background: linear-gradient(135deg, var(--bg-card) 0%, rgba(20, 25, 40, 0.9) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 35px 30px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        .theme-card.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .theme-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), 
+                rgba(0, 255, 247, 0.1) 0%, 
+                transparent 50%
+            );
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .theme-card:hover::after {
+            opacity: 1;
+        }
+
+        .theme-card:hover {
+            border-color: rgba(0, 255, 247, 0.3);
+            transform: scale(1.02);
+        }
+
+        .theme-icon {
+            width: 50px;
+            height: 50px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .theme-icon svg {
+            width: 100%;
+            height: 100%;
+            stroke: var(--cyan);
+            fill: none;
+            stroke-width: 1.5;
+        }
+
+        .theme-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+        }
+
+        .theme-desc {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        /* Ethiopian Quote Styling */
+        .ethiopian-quote {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(0, 255, 247, 0.05);
+            border: 1px solid rgba(0, 255, 247, 0.2);
+            border-radius: 10px;
+            position: relative;
+            backdrop-filter: blur(5px);
+        }
+
+        .ethiopian-quote p {
+            color: var(--cyan);
+            text-shadow: 
+                0 0 5px var(--cyan),
+                0 0 10px var(--cyan),
+                0 0 15px var(--cyan-dim);
+            font-size: 0.8rem;
+            line-height: 1.6;
+            margin: 10px 0;
+            font-family: 'Share Tech Mono', monospace;
+            letter-spacing: 0.05em;
+        }
+
+        .ethiopian-quote::before {
+            content: '"';
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: var(--magenta);
+            opacity: 0.3;
+        }
+
+        /* Quote Wall */
+        .quotes-section {
+            background: linear-gradient(180deg, var(--bg-deep) 0%, rgba(0, 255, 247, 0.02) 100%);
+            padding-bottom: 150px;
+        }
+
+        .quotes-grid {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            gap: 25px;
+        }
+
+        .quote-card {
+            background: var(--bg-card);
+            border-left: 3px solid var(--cyan);
+            padding: 30px 35px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .quote-card:nth-child(even) {
+            border-left-color: var(--magenta);
+        }
+
+        .quote-card:hover {
+            background: rgba(15, 20, 35, 0.95);
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .quote-mark {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            color: var(--cyan);
+            opacity: 0.15;
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            line-height: 1;
+        }
+
+        .quote-card:nth-child(even) .quote-mark {
+            color: var(--magenta);
+        }
+
+        .quote-text {
+            font-size: 1.15rem;
+            color: var(--text-primary);
+            line-height: 1.7;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .quote-text .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.1em;
+            background: var(--cyan);
+            margin-left: 2px;
+            animation: blink 0.8s infinite;
+            vertical-align: text-bottom;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .quote-author {
+            font-size: 0.85rem;
+            color: var(--magenta);
+            letter-spacing: 0.1em;
+        }
+
+        .quote-year {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        /* Footer */
+        footer {
+            position: relative;
+            z-index: 5;
+            text-align: center;
+            padding: 40px 20px;
+            background: var(--bg-deep);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        footer p {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 20px;
+            }
+
+            .timeline-item,
+            .timeline-item:nth-child(even) {
+                padding-left: 50px;
+                padding-right: 0;
+                justify-content: flex-start;
+            }
+
+            .timeline-dot {
+                left: 20px;
+            }
+
+            .characters-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .neon-headline {
+                font-size: 2rem;
+            }
+        }
+
+        /* Scroll indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            animation: fadeInUp 1s ease-out 1s both;
+        }
+
+        .scroll-indicator span {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+
+        .scroll-arrow {
+            width: 20px;
+            height: 30px;
+            border: 1px solid var(--text-muted);
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .scroll-arrow::after {
+            content: '';
+            position: absolute;
+            top: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 3px;
+            height: 8px;
+            background: var(--cyan);
+            border-radius: 2px;
+            animation: scrollDown 1.5s ease-in-out infinite;
+        }
+        
+    /* CYBERPUNK HOLOGRAM STYLE */
+    .character-image {
+        /* 1. Sizing & Layout */
+        width: 300px;         /* Adjust width as needed */
+        height: auto;
+        display: block;
+        margin: 20px auto;    /* Centers the image */
+        
+        /* 2. Digital Shape (Angled Sci-Fi corners) */
+        clip-path: polygon(
+            10% 0, 100% 0, 
+            100% 85%, 90% 100%, 
+            0 100%, 0 15%
+        );
+        
+        /* 3. Neon Glow Effect */
+        /* Uses a sharp cyan border with a soft glow shadow */
+        border: 2px solid #00f3ff;
+        box-shadow: 
+            0 0 5px #00f3ff,
+            0 0 10px #00f3ff,
+            inset 0 0 15px rgba(0, 243, 255, 0.2); /* Inner glow */
+        
+        /* 4. Digital Color Grading */
+        /* Makes the image look like a hologram projection */
+        filter: 
+            contrast(1.2) 
+            brightness(1.1) 
+            drop-shadow(0 0 2px rgba(0, 243, 255, 0.5));
+        
+        /* 5. Animation Properties */
+        opacity: 0.9;
+        transition: all 0.3s ease;
+        animation: holo-glitch 4s infinite;
+    }
+
+    /* Hover Effect: Intensify the projection */
+    .character-image:hover {
+        opacity: 1;
+        filter: 
+            contrast(1.3) 
+            brightness(1.2) 
+            drop-shadow(0 0 10px #00f3ff);
+        box-shadow: 
+            0 0 10px #00f3ff, 
+            0 0 20px #00f3ff,
+            inset 0 0 25px rgba(0, 243, 255, 0.4);
+    }
+
+    /* Keyframe Animation: Subtle digital glitch */
+    @keyframes holo-glitch {
+        0%   { transform: translate(0, 0); }
+        2%   { transform: translate(1px, -1px); filter: hue-rotate(90deg); }
+        4%   { transform: translate(-1px, 1px); filter: hue-rotate(0deg); }
+        6%   { transform: translate(0, 0); }
+        100% { transform: translate(0, 0); }
+    }
+
+
+        @keyframes scrollDown {
+            0%, 100% { top: 6px; opacity: 1; }
+            50% { top: 14px; opacity: 0.3; }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translate(-50%, 20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="scanlines"></div>
+    <div class="film-grain"></div>
+    <canvas id="rain-canvas"></canvas>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="cityscape">
+            <div class="city-layer city-back" id="city-back"></div>
+            <div class="city-layer city-mid" id="city-mid"></div>
+            <div class="city-layer city-front" id="city-front">
+                <svg class="buildings-svg" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice">
+                    <defs>
+                        <linearGradient id="buildingGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#1a1a25;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#0a0a0f;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <!-- Building silhouettes -->
+                    <rect x="0" y="80" width="60" height="220" fill="url(#buildingGrad)"/>
+                    <rect x="70" y="120" width="40" height="180" fill="url(#buildingGrad)"/>
+                    <rect x="120" y="50" width="80" height="250" fill="url(#buildingGrad)"/>
+                    <rect x="210" y="140" width="50" height="160" fill="url(#buildingGrad)"/>
+                    <rect x="270" y="90" width="70" height="210" fill="url(#buildingGrad)"/>
+                    <rect x="350" y="60" width="100" height="240" fill="url(#buildingGrad)"/>
+                    <rect x="460" y="130" width="45" height="170" fill="url(#buildingGrad)"/>
+                    <rect x="515" y="40" width="90" height="260" fill="url(#buildingGrad)"/>
+                    <rect x="615" y="100" width="60" height="200" fill="url(#buildingGrad)"/>
+                    <rect x="685" y="70" width="85" height="230" fill="url(#buildingGrad)"/>
+                    <rect x="780" y="150" width="55" height="150" fill="url(#buildingGrad)"/>
+                    <rect x="845" y="30" width="110" height="270" fill="url(#buildingGrad)"/>
+                    <rect x="965" y="110" width="65" height="190" fill="url(#buildingGrad)"/>
+                    <rect x="1040" y="80" width="80" height="220" fill="url(#buildingGrad)"/>
+                    <rect x="1130" y="140" width="70" height="160" fill="url(#buildingGrad)"/>
+                    <!-- Windows -->
+                    <g class="windows" fill="#00fff7" opacity="0.3">
+                        <rect x="130" y="70" width="3" height="4"/>
+                        <rect x="145" y="85" width="3" height="4"/>
+                        <rect x="160" y="100" width="3" height="4"/>
+                        <rect x="370" y="80" width="3" height="4"/>
+                        <rect x="385" y="95" width="3" height="4"/>
+                        <rect x="400" y="110" width="3" height="4"/>
+                        <rect x="540" y="60" width="3" height="4"/>
+                        <rect x="555" y="75" width="3" height="4"/>
+                        <rect x="570" y="90" width="3" height="4"/>
+                        <rect x="870" y="50" width="3" height="4"/>
+                        <rect x="890" y="70" width="3" height="4"/>
+                        <rect x="910" y="90" width="3" height="4"/>
+                    </g>
+                    <g class="windows-magenta" fill="#ff0080" opacity="0.25">
+                        <rect x="135" y="120" width="3" height="4"/>
+                        <rect x="175" y="140" width="3" height="4"/>
+                        <rect x="375" y="130" width="3" height="4"/>
+                        <rect x="410" y="150" width="3" height="4"/>
+                        <rect x="545" y="110" width="3" height="4"/>
+                        <rect x="580" y="130" width="3" height="4"/>
+                        <rect x="880" y="100" width="3" height="4"/>
+                        <rect x="920" y="120" width="3" height="4"/>
+                    </g>
+                </svg>
+            </div>
+        </div>
+
+        <div class="headline-container">
+            <h1 class="neon-headline" data-text="BLADE RUNNER">VICTORY OF ADWA</h1>
+            <p class="subtitle">THE PRIDE OF BLACK PEOPLE</p>
+            <div class="year-badge">1888 E.C</div>
+        </div>
+
+        <div class="scroll-indicator">
+            <span>Scroll</span>
+            <div class="scroll-arrow"></div>
+        </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section class="timeline-section">
+        <h2 class="section-title">Chronicle of Events</h2>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="timeline-year">1889 G.C</span>
+                    <h3 class="timeline-title">The Treaty of Wuchale</h3>
+                    <p class="timeline-desc">The primary catalyst for the war was a linguistic "misunderstanding" in the Treaty of Wuchale, signed between Emperor Menelik II of Ethiopia and the Italian government.
+
+The treaty was written in both Amharic and Italian, but Article XVII had two very different meanings.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="timeline-year">1890 - 1893</span>
+                    <h3 class="timeline-title">diplomatic fault</h3>
+                    <p class="timeline-desc">When Menelik II realized the deception, he didn't immediately go to war. He first attempted to resolve the issue through diplomacy.1890: Menelik wrote to King Umberto I of Italy, demanding the correction of the treaty.1893: After Italy refused to budge, Menelik formally denounced the entire treaty..</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="timeline-year">Ethipia</span>
+                    <h3 class="timeline-title">king minilik II</h3>
+                    <p class="timeline-desc">"My kingdom is an independent empire. Article XVII in my language says I can use your help for diplomacy. Your version says I must. This is a mistake. Let us fix it so our friendship remains."</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="timeline-year">Italy</span>
+                    <h3 class="timeline-title">king umberto</h3>
+                    <p class="timeline-desc">"The treaty is signed. To change it now would look like Italy is weak in the eyes of Europe. We expect you to honor the Italian text."</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="timeline-year">Ethipia</span>
+                    <h3 class="timeline-title">king minilik II</h3>
+                    <p class="timeline-desc">"Since you seek to use a friendship treaty to steal my independence, I no longer recognize any part of it. Ethiopia has no need for a 'protector' except God."</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="timeline-year">italy</span>
+                    <h3 class="timeline-title">king umberto</h3>
+                    <p class="timeline-desc">"This is an insult to a European power! If you will not submit by the pen, you will submit by the sword. We will occupy Tigray to show you who is in control."</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="timeline-year">ethiopia</span>
+                    <h3 class="timeline-title">minilik proclamation</h3>
+                    <p class="timeline-desc">"Enemies have now come upon us to ruin our country and change our religion... Now, you who are strong, give me your strength; and you who are weak, help me with your prayer."</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="timeline-year">abissinia</span>
+                    <h3 class="timeline-title">empress taytu </h3>
+                    <p class="timeline-desc">Italy: "We have the latest cannons and European training. Your 'peasant' army will scatter once the first shots are fired."
+
+Ethiopia (Empress Taytu Betul): (She was famously more aggressive than her husband). "You may have cannons, but we have the heart of a people defending their homes. We are not the 'savages' your maps claim we are."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Characters Section -->
+    <section class="characters-section">
+        <h2 class="section-title">Key Peoples at the Top</h2>
+        <div class="characters-grid">
+            <article class="character-card">
+                <span class="character-model">King of king</span>
+                <h3 class="character-name">ዳግማዊ  አጼ ሚኒሊክ</h3>
+                <span class="character-role">king of Ethiopia</span>
+                <p class="character-desc">the mighty king of Ethiopia who led the resistance against Italian colonialism.</p>
+                <img src="image/king.jpg" alt="Character Image" class="character-image">
+                <div class="character-stats">
+                    <div class="stat">
+                        <div class="stat-value">17 Aug 1844 - 12 Dec 1913</div>
+                        <div class="stat-label">"ማርያምን ትጣኛለህ!!!"</div>
+                    </div>
+                    <!-- <div class="stat">
+                        <div class="stat-value">???</div>
+                        <div class="stat-label">Origin</div>
+                    </div> -->
+                    <!-- <div class="stat">
+                        <div class="stat-value">4</div>
+                        <div class="stat-label">Retirements</div>
+                    </div> -->
+                </div>
+            </article>
+            <article class="character-card">
+                <span class="character-model">Queen</span>
+                <h3 class="character-name">እትጌ ጣይቱ ብጡል</h3>
+                <span class="character-role">queene of ethiopia</span>
+                <p class="character-desc">A queen who helped her people resist colonialism and preserve their cultural identity.</p>
+                 <img src="image/queen.jpg" alt="Character Image" class="character-image">
+                <div class="character-stats">
+                    <div class="stat">
+                        <div class="stat-value"> 1851 - 11 Feb 1918</div>
+                        <div class="stat-label">"ሂድ መንገዱን ጨርቅ ያድርግልህ</div>
+                    </div>
+                    
+                </div>
+            </article>
+            <article class="character-card">
+                <span class="character-model">General</span>
+                <h3 class="character-name">Oreste Baratieri</h3>
+                <span class="character-role">Leader of Italian</span>
+                <p class="character-desc">A product of , Joi is an AI designed to be the perfect companion. .</p>
+                <img src="image/Oreste.png" alt="Character Image" class="character-image">
+                <div class="character-stats">
+                    <div class="stat">
+                        <div class="stat-value">13 Nov 1841 -  Aug 1901</div>
+                        <div class="stat-label">"i'll bring Menelik to Rome in a "cage""</div>
+                    </div>
+                    
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- Themes Section -->
+    <section class="themes-section">
+        <h2 class="section-title">The mighty Generals</h2>
+        <div class="themes-container">
+            <div class="theme-card">
+                <div class="theme-icon">
+                     <p>አባ_ጠጣው</p>
+                </div>
+                <h3 class="theme-title">ራስ ወሌ ብጡል</h3>
+                <p class="theme-desc"> start from debre tabore leading over 10,000 army. and he the first to arrive ambalage</p>
+               <div class="ethiopian-quote">
+                <p>"ከጠመንጃው ይልቅ ያይኑ መመልከት</p>
+                <p>አባ ጠጣዉ ወሌ የነጉግሳ አባት</p>
+                <p>ሰላቶ አባራሪ ዳገት ለ ዳገት"</p>
+               </div>
+                
+            </div>
+            <div class="theme-card">
+                <div class="theme-icon">
+                   <p> አባ_ገድብ</p>
+                </div>
+                <h3 class="theme-title">ራስ ቢትወደድ መንገሻ</h3>
+                <p class="theme-desc">he led over 6000 infantry and knights. and responsible for defiting general tozili</p>
+                 <div class="ethiopian-quote">
+                <p>"አባ ገድብ መንጌ እያለ ኧረ ጎራው</p>
+                <p>አምባላጌን ሰብሮ ቶዚሊን አስጏራው</p>
+                
+               </div>
+            </div>
+            <div class="theme-card">
+                <div class="theme-icon">
+                    <p>አባ_መቻል</p>
+                </div>
+                <h3 class="theme-title">ፊት ኣውራሪ ሃብተጊዮርጊስ</h3>
+                <p class="theme-desc">he led the main or the kings army. when fitawrari geneyehu fall he played major role by replacing him.</p>
+                  <div class="ethiopian-quote">
+                  <p>"ከ ሚኒሊክ ይዞ እስካሁን ድረስ</p>
+                  <p>ያልታየ ሞት ሆነ የ ሃብተ ጊዮርጊስ"</p>
+                
+               </div>            
+            </div>
+            <div class="theme-card">
+               <div class="theme-icon">
+                     <p>አባ_ነፍሶ</p>
+                </div>
+                <h3 class="theme-title">ደጃዝማች ባልቻ ሳፎ</h3>
+                <p class="theme-desc"> at the age of 33 he led over 3000 soldiers he make legendary victory. also take the place of Gebeyehu after he sacrifice for his soldiers to show bravery</p>
+               <div class="ethiopian-quote">
+                <p>" ገበየሁ ቢሞት ተተካ ባልቻ </p>
+                <p>መድፍ አገላባጭ ብቻ ለ ብቻ"</p>
+               </div>
+            </div>
+
+            
+            <div class="theme-card">
+                <div class="theme-icon">
+                     <p>አባ_ጎራው</p>
+                </div>
+                <h3 class="theme-title">ፊትአውራሪ ገበየሁ ጉቦ</h3>
+                <p class="theme-desc"> he was known before the battle of adwa in ambalage and mekele war with italia. at the time he sent to espionage the enemy base started the war and defeat that enemy front</p>
+               <div class="ethiopian-quote">
+                <p>"ያ ጎራው ገበየሁ  </p>
+                <p>አላጌ በሩ ላይ ቁሞ ቢገጥማቸው</p>
+                <p>ለ ምሳም ሳይደርሱ ለ ቁርስ አደረጋቸው"</p>
+               </div>
+                
+            </div>
+            <div class="theme-card">
+                <div class="theme-icon">
+                     <p>አባ_ቃኘው</p>
+                </div>
+                <h3 class="theme-title">ልኡል ራስ መኮነን</h3>
+                <p class="theme-desc"> he was known with deplomacy and war leader the enemy's force retrete to debre ayla because of leull mekonen soldiers</p>
+               <div class="ethiopian-quote">
+                <p>"ይህ ራስ መኮነን ዉብ ገበሬ ነው </p>
+                <p>አላጌ ላይ ዘርቶ መቀሌ አጨደው</p>
+                <p>አድዋ ከምሮ መረብ ላይ ወቃው"</p>
+                <p>ክብር ለመኮነን ሸመታ ረከሰ</p>
+                <p>ከዳጉሳው ዪልቅ ጥሩ እህል ታፈሰ </p>
+               </div>
+                
+            </div>
+        </div>
+    </section>
+
+    <!-- Quote Wall -->
+    <section class="quotes-section">
+        <h2 class="section-title">Voices from the world</h2>
+        <div class="quotes-grid">
+            <div class="quote-card">
+                <span class="quote-mark">"</span>
+                <p class="quote-text" data-quote="The disaster is complete... we are in the middle of a catastrophe"></p>
+                <cite class="quote-author">general Oreste Baratieri</cite>
+                <span class="quote-year"> - 1896</span>
+            </div>
+            <div class="quote-card">
+                <span class="quote-mark">"</span>
+                <p class="quote-text" data-quote="Adwa is the spirit of African resistance."></p>
+                <cite class="quote-author">Nelson Mandela </cite>
+                <span class="quote-year"> -1994</span>
+            </div>
+            <div class="quote-card">
+                <span class="quote-mark">"</span>
+                <p class="quote-text" data-quote="The Abyssinians (Ethiopians) fought like lions."></p>
+                <cite class="quote-author"> italian officer</cite>
+                <span class="quote-year"> - 1896</span>
+            </div>
+            <div class="quote-card">
+                <span class="quote-mark">"</span>
+                <p class="quote-text" data-quote="We have been humiliated by a people we called 'savages'."></p>
+                <cite class="quote-author">italian newspeper</cite>
+                <span class="quote-year"> - 1896</span>
+            </div>
+            <div class="quote-card">
+                <span class="quote-mark">"</span>
+                <p class="quote-text" data-quote="Italy’s defeat is a catastrophe for the white race."></p>
+                <cite class="quote-author"> European Colonial Press</cite>
+                <span class="quote-year"> - 1896</span>
+            </div>
+            <div class="quote-card">
+                <span class="quote-mark">"</span>
+                <p class="quote-text" data-quote="The victory at Adwa therefore marked a major psychological breakthrough for Africa and black people everywhere... Adwa marked the first victory of Africa over the colonialists."></p>
+                <cite class="quote-author">Thabo Mbki</cite>
+                <span class="quote-year"> - 2017</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>THERE WAS NEVER A TIME WHEN UNITEED THAT  ETHIOPIANS LOST TO AN ENEMY; IT IS NON-EXISTANT IN  HISTORY.</p>
+        <h6>BY: @Hailemichael Assefa</h6>
+    </footer>
+
+    <script>
+        // Rain System
+        const rainCanvas = document.getElementById('rain-canvas');
+        const ctx = rainCanvas.getContext('2d');
+        let raindrops = [];
+        const maxRaindrops = 200;
+
+        function resizeCanvas() {
+            rainCanvas.width = window.innerWidth;
+            rainCanvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Raindrop {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * rainCanvas.width;
+                this.y = Math.random() * -rainCanvas.height;
+                this.length = Math.random() * 20 + 10;
+                this.speed = Math.random() * 8 + 12;
+                this.opacity = Math.random() * 0.3 + 0.1;
+                this.width = Math.random() * 1.5 + 0.5;
+            }
+
+            update() {
+                this.y += this.speed;
+                this.x += 0.5; // Wind effect
+
+                if (this.y > rainCanvas.height) {
+                    this.reset();
+                    this.y = Math.random() * -100;
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                ctx.lineTo(this.x - 0.5, this.y + this.length);
+                ctx.strokeStyle = `rgba(150, 200, 255, ${this.opacity})`;
+                ctx.lineWidth = this.width;
+                ctx.stroke();
+            }
+        }
+
+        // Initialize raindrops
+        for (let i = 0; i < maxRaindrops; i++) {
+            raindrops.push(new Raindrop());
+        }
+
+        function animateRain() {
+            ctx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+            
+            raindrops.forEach(drop => {
+                drop.update();
+                drop.draw();
+            });
+
+            requestAnimationFrame(animateRain);
+        }
+        animateRain();
+
+        // Parallax Cityscape
+        const cityBack = document.getElementById('city-back');
+        const cityMid = document.getElementById('city-mid');
+        const cityFront = document.getElementById('city-front');
+
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetX = 0;
+        let targetY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            targetX = (e.clientX - window.innerWidth / 2) / window.innerWidth;
+            targetY = (e.clientY - window.innerHeight / 2) / window.innerHeight;
+        });
+
+        function updateParallax() {
+            mouseX += (targetX - mouseX) * 0.05;
+            mouseY += (targetY - mouseY) * 0.05;
+
+            if (cityBack) cityBack.style.transform = `translate(${mouseX * 30}px, ${mouseY * 10}px)`;
+            if (cityMid) cityMid.style.transform = `translate(${mouseX * 50}px, ${mouseY * 15}px)`;
+            if (cityFront) cityFront.style.transform = `translate(${mouseX * 20}px, ${mouseY * 5}px)`;
+
+            requestAnimationFrame(updateParallax);
+        }
+        updateParallax();
+
+        // Intersection Observer for Animations
+        const observerOptions = {
+            threshold: 0.2,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    
+                    // Typewriter effect for quotes
+                    if (entry.target.classList.contains('quote-card')) {
+                        const quoteText = entry.target.querySelector('.quote-text');
+                        if (quoteText && !quoteText.dataset.typed) {
+                            typeQuote(quoteText);
+                            quoteText.dataset.typed = 'true';
+                        }
+                    }
+                }
+            });
+        }, observerOptions);
+
+        // Observe timeline items
+        document.querySelectorAll('.timeline-item').forEach(item => {
+            observer.observe(item);
+        });
+
+        // Observe character cards
+        document.querySelectorAll('.character-card').forEach((card, index) => {
+            card.style.transitionDelay = `${index * 0.15}s`;
+            observer.observe(card);
+        });
+
+        // Observe theme cards
+        document.querySelectorAll('.theme-card').forEach((card, index) => {
+            card.style.transitionDelay = `${index * 0.1}s`;
+            observer.observe(card);
+        });
+
+        // Observe quote cards
+        document.querySelectorAll('.quote-card').forEach(card => {
+            observer.observe(card);
+        });
+
+        // Typewriter Effect
+        function typeQuote(element) {
+            const text = element.dataset.quote;
+            if (!text) return;
+            
+            element.innerHTML = '';
+            let i = 0;
+            const cursor = document.createElement('span');
+            cursor.className = 'cursor';
+
+            function type() {
+                if (i < text.length) {
+                    element.textContent = text.substring(0, i + 1);
+                    element.appendChild(cursor);
+                    i++;
+                    setTimeout(type, 25 + Math.random() * 30);
+                } else {
+                    setTimeout(() => {
+                        cursor.style.animation = 'blink 1s infinite';
+                    }, 500);
+                }
+            }
+
+            type();
+        }
+
+        // Theme card mouse tracking for glow effect
+        document.querySelectorAll('.theme-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = ((e.clientX - rect.left) / rect.width) * 100;
+                const y = ((e.clientY - rect.top) / rect.height) * 100;
+                card.style.setProperty('--mouse-x', `${x}%`);
+                card.style.setProperty('--mouse-y', `${y}%`);
+            });
+        });
+
+        // Glitch effect enhancement on hover for headline
+        const headline = document.querySelector('.neon-headline');
+        if (headline) {
+            headline.addEventListener('mouseenter', () => {
+                headline.style.animation = 'glitch 0.3s infinite';
+            });
+            headline.addEventListener('mouseleave', () => {
+                headline.style.animation = 'glitch 3s infinite';
+            });
+        }
+
+        // Random window flicker in buildings
+        function flickerWindows() {
+            const windows = document.querySelectorAll('.windows rect, .windows-magenta rect');
+            windows.forEach(window => {
+                if (Math.random() > 0.7) {
+                    const newOpacity = 0.1 + Math.random() * 0.4;
+                    window.style.opacity = newOpacity;
+                }
+            });
+        }
+        setInterval(flickerWindows, 200);
+
+        // Initial reveal for hero elements
+        setTimeout(() => {
+            document.querySelector('.headline-container').style.opacity = '1';
+        }, 300);
+
+        // Add some ambient reflection effect
+        const style = document.createElement('style');
+        style.textContent = `
+            .headline-container {
+                opacity: 0;
+                transition: opacity 1.5s ease-out;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
